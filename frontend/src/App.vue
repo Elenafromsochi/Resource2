@@ -2,9 +2,27 @@
   <div class="app">
     <header class="header">
       <h1>Telegram Activity Monitor</h1>
+      <nav class="top-tabs">
+        <button
+          type="button"
+          :class="['top-tab', { active: appTab === 'monitor' }]"
+          @click="appTab = 'monitor'"
+        >
+          Мониторинг Telegram
+        </button>
+        <button
+          type="button"
+          :class="['top-tab', { active: appTab === 'lets' }]"
+          @click="appTab = 'lets'"
+        >
+          Обмен ресурсами (LETS)
+        </button>
+      </nav>
     </header>
 
-    <main class="stack">
+    <LetsExchange v-if="appTab === 'lets'" />
+
+    <main v-show="appTab === 'monitor'" class="stack">
       <section class="block">
         <h2>Анализ активности</h2>
         <div class="row analysis-controls">
@@ -701,6 +719,9 @@ import axios from "axios";
 import { computed, onMounted, ref, watch } from "vue";
 
 import { ANALYSIS_RANGE_MAX_DAYS } from "./config";
+import LetsExchange from "./LetsExchange.vue";
+
+const appTab = ref("monitor");
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 const api = axios.create({ baseURL: API_BASE });
@@ -1558,6 +1579,28 @@ onMounted(async () => {
 
 .header {
   margin-bottom: 12px;
+}
+
+.top-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.top-tab {
+  border: 1px solid #e6ecf5;
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #1f2933;
+}
+
+.top-tab.active {
+  background: #1f2933;
+  color: #ffffff;
+  border-color: #1f2933;
 }
 
 .stack {

@@ -68,3 +68,64 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS conclusion JSONB;
 DROP INDEX IF EXISTS idx_users_activity;
 DROP TABLE IF EXISTS channel_users;
 DROP TABLE IF EXISTS migrations;
+
+-- LETS (Local Exchange Trading System) resource exchange.
+
+CREATE TABLE IF NOT EXISTS lets_members (
+    id BIGSERIAL PRIMARY KEY,
+    telegram_user_id BIGINT,
+    name TEXT NOT NULL,
+    contact TEXT,
+    bio TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_lets_members_telegram_user_id
+    ON lets_members (telegram_user_id);
+
+CREATE TABLE IF NOT EXISTS lets_offers (
+    id BIGSERIAL PRIMARY KEY,
+    member_id BIGINT NOT NULL REFERENCES lets_members (id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    description TEXT,
+    category TEXT,
+    price NUMERIC(12, 2),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_lets_offers_member_id ON lets_offers (member_id);
+CREATE INDEX IF NOT EXISTS idx_lets_offers_category ON lets_offers (category);
+
+CREATE TABLE IF NOT EXISTS lets_wants (
+    id BIGSERIAL PRIMARY KEY,
+    member_id BIGINT NOT NULL REFERENCES lets_members (id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    description TEXT,
+    category TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_lets_wants_member_id ON lets_wants (member_id);
+CREATE INDEX IF NOT EXISTS idx_lets_wants_category ON lets_wants (category);
+
+CREATE TABLE IF NOT EXISTS lets_transactions (
+    id BIGSERIAL PRIMARY KEY,
+    from_member_id BIGINT NOT NULL REFERENCES lets_members (id) ON DELETE RESTRICT,
+    to_member_id BIGINT NOT NULL REFERENCES lets_members (id) ON DELETE RESTRICT,
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+    description TEXT,
+    offer_id BIGINT REFERENCES lets_offers (id) ON DELETE SET NULL,
+    want_id BIGINT REFERENCES lets_wants (id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT lets_transactions_distinct_members CHECK (from_member_id <> to_member_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_lets_transactions_from_member_id
+    ON lets_transactions (from_member_id);
+CREATE INDEX IF NOT EXISTS idx_lets_transactions_to_member_id
+    ON lets_transactions (to_member_id);

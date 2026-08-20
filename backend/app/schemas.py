@@ -145,3 +145,118 @@ class PromptOut(BaseModel):
     text: str
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+
+class LetsMemberCreate(BaseModel):
+    name: str
+    contact: str | None = None
+    bio: str | None = None
+    telegram_user_id: int | None = None
+
+
+class LetsMemberOut(BaseModel):
+    id: int
+    telegram_user_id: int | None
+    name: str
+    contact: str | None
+    bio: str | None
+    balance: float
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+
+class LetsMemberListResponse(BaseModel):
+    items: list[LetsMemberOut]
+    next_offset: int | None
+
+
+class LetsOfferCreate(BaseModel):
+    member_id: int
+    title: str
+    description: str | None = None
+    category: str | None = None
+    price: float | None = None
+
+
+class LetsOfferUpdate(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    category: str | None = None
+    price: float | None = None
+    is_active: bool | None = None
+
+
+class LetsOfferOut(BaseModel):
+    id: int
+    member_id: int
+    member_name: str | None = None
+    title: str
+    description: str | None
+    category: str | None
+    price: float | None
+    is_active: bool
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+
+class LetsOfferListResponse(BaseModel):
+    items: list[LetsOfferOut]
+    next_offset: int | None
+
+
+class LetsWantCreate(BaseModel):
+    member_id: int
+    title: str
+    description: str | None = None
+    category: str | None = None
+
+
+class LetsWantUpdate(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    category: str | None = None
+    is_active: bool | None = None
+
+
+class LetsWantOut(BaseModel):
+    id: int
+    member_id: int
+    member_name: str | None = None
+    title: str
+    description: str | None
+    category: str | None
+    is_active: bool
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+
+class LetsWantListResponse(BaseModel):
+    items: list[LetsWantOut]
+    next_offset: int | None
+
+
+class LetsTransactionCreate(BaseModel):
+    from_member_id: int
+    to_member_id: int
+    amount: float
+    description: str | None = None
+    offer_id: int | None = None
+    want_id: int | None = None
+
+
+class LetsTransactionOut(BaseModel):
+    id: int
+    from_member_id: int
+    from_member_name: str | None = None
+    to_member_id: int
+    to_member_name: str | None = None
+    amount: float
+    description: str | None
+    offer_id: int | None
+    want_id: int | None
+    created_at: datetime | None = None
+
+
+class LetsTransactionListResponse(BaseModel):
+    items: list[LetsTransactionOut]
+    next_offset: int | None

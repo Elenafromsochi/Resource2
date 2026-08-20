@@ -34,3 +34,15 @@ class UserEntityTypeError(AppException):
 
 class PromptNotFoundError(NotFoundError):
     detail = 'Prompt is not found'
+
+
+class LetsMemberNotFoundError(NotFoundError):
+    detail = 'Member is not found'
+
+
+class LetsOfferNotFoundError(NotFoundError):
+    detail = 'Offer is not found'
+
+
+class LetsWantNotFoundError(NotFoundError):
+    detail = 'Want is not found'
